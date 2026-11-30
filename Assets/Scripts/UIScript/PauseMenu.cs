@@ -16,6 +16,8 @@ public class PauseMenu : MonoBehaviour
 
     void Start() 
     {
+        fps player = FindFirstObjectByType<fps>();
+        sensitivitySlider.value = player.rotationSpeed;;
         UpdateSensitivityText(sensitivitySlider.value); 
     }
 

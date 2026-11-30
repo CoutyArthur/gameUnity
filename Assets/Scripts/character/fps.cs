@@ -36,6 +36,9 @@ public class fps : MonoBehaviour
     float fireRange = 100f;
     public static event Action<bool> OnTargetHit;
 
+    [SerializeField] GameObject _impactPrefab;
+    [SerializeField] float _impactLifetime = 10f;
+
     private GameManager.GameState currentState;
 
     void OnEnable() => GameManager.OnStateChanged += OnState;
@@ -130,6 +133,10 @@ public class fps : MonoBehaviour
                 OnTargetHit?.Invoke(true);
                 Destroy(hit.collider.gameObject);
             }
+            else
+            {
+                SpawnImpact(hit);
+            }
         }
     }
 
@@ -144,6 +151,17 @@ public class fps : MonoBehaviour
 
         if (_cameraTransform != null)
             _cameraTransform.localRotation = Quaternion.Euler(rotationX, 0, 0);
+    }
+
+    void SpawnImpact(RaycastHit hit)
+    {
+        if (_impactPrefab == null) return;
+
+        Vector3 position = hit.point + hit.normal * 0.01f;     
+        Quaternion rotation = Quaternion.LookRotation(-hit.normal);
+
+        GameObject impact = Instantiate(_impactPrefab, position, rotation);
+        Destroy(impact, _impactLifetime);                       
     }
 
     public void SetRotationSpeed(float value)
