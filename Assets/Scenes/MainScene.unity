@@ -3436,6 +3436,8 @@ MonoBehaviour:
   rotationSpeed: 0.2
   rotationXLimit: 45
   _cameraTransform: {fileID: 330585546}
+  _impactPrefab: {fileID: 4069262381245854942, guid: 1cdfe84dc27fc754297ff7be50f496d5, type: 3}
+  _impactLifetime: 10
 --- !u!95 &693589581
 Animator:
   serializedVersion: 7
