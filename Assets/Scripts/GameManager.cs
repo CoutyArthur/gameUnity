@@ -10,11 +10,13 @@ public class GameManager : MonoBehaviour
     public GameState CurrentState;
     public static event Action<GameState> OnStateChanged;
 
-    [SerializeField] private TargetSpawn targetSpawn;
+    public enum Mode { KillThemAll, LimitedTime }
+    public Mode CurrentMode;
+
+    public bool onPlaying = false;
+
     [SerializeField] private GameHUD gameHUD;
-    [SerializeField] private GameObject pausePanel;
-    [SerializeField] private GameObject mainPausePanel;
-    [SerializeField] private GameObject SettingsPanel;
+    [SerializeField] private GameMode gameMode;
 
     private int score;
     public static event Action<int> OnScoreChanged;
@@ -24,6 +26,8 @@ public class GameManager : MonoBehaviour
     private int seconds;
     public static event Action<int> OnMinutesChanged;
     public static event Action<int> OnSecondsChanged;
+
+    bool endGame = false;
 
     void Awake()
     {
@@ -40,10 +44,6 @@ public class GameManager : MonoBehaviour
     {
         ChangeState(GameState.Playing);
         score = 0;
-        for (int i=0; i<5; i++)
-        {
-            targetSpawn.spawnTarget();
-        }
     }
 
     void Update()
@@ -66,8 +66,26 @@ public class GameManager : MonoBehaviour
             }
         }
         if(CurrentState == GameState.Playing)
-        {
-            TimeUpdate();
+        {   
+            if(onPlaying == true)
+            {
+                TimeUpdate();
+                OnScoreChanged?.Invoke(score);
+                if (CurrentMode == Mode.LimitedTime)
+                { 
+                    endGame = gameMode.LimitedTimeMode(); 
+                }
+                else
+                {
+                    endGame = gameMode.KillThemAllMode(); 
+                }
+                if (endGame)
+                {
+                    onPlaying = false;
+                    endGame = false;
+                }
+            }
+            
         }
     }
 
@@ -96,6 +114,24 @@ public class GameManager : MonoBehaviour
     }
 
     public void Resume() => UnPaused();
+
+    public void LimitedTime()
+    {
+        elapsedTime = 0;
+        score = 0;
+        CurrentMode = Mode.LimitedTime;
+        UnPaused();
+        onPlaying = true;
+    }
+
+    public void KillThemAll()
+    {
+        elapsedTime = 0;
+        score = 0;
+        CurrentMode = Mode.KillThemAll;
+        UnPaused();
+        onPlaying = true;
+    }
 
 
     public void Quit()

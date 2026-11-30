@@ -6,6 +6,7 @@ public class PauseMenu : MonoBehaviour
 {
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject mainPausePanel;
+    [SerializeField] private GameObject gameModePanel;
     [SerializeField] private GameObject settingsPanel;
     [SerializeField] private Slider sensitivitySlider;
     [SerializeField] private TextMeshProUGUI sensitivityValueText;
@@ -24,6 +25,7 @@ public class PauseMenu : MonoBehaviour
         {
             pausePanel.SetActive(true);
             UnSettings();
+            UnGameMode();
             Cursor.lockState = CursorLockMode.None;
         }
         else
@@ -32,6 +34,18 @@ public class PauseMenu : MonoBehaviour
             Cursor.lockState = CursorLockMode.Locked;
         }
 
+    }
+
+    public void GameMode()
+    {
+        mainPausePanel.SetActive(false);
+        gameModePanel.SetActive(true);
+    }
+
+    public void UnGameMode()
+    {
+        mainPausePanel.SetActive(true);
+        gameModePanel.SetActive(false);
     }
 
     public void Settings()
