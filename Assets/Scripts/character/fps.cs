@@ -39,6 +39,9 @@ public class fps : MonoBehaviour
     [SerializeField] GameObject _impactPrefab;
     [SerializeField] float _impactLifetime = 10f;
 
+    [SerializeField] Transform _muzzle;          // enfant vide placé au bout du canon
+    [SerializeField] Tracer _tracerPrefab;
+
     private GameManager.GameState currentState;
 
     void OnEnable() => GameManager.OnStateChanged += OnState;
@@ -125,9 +128,11 @@ public class fps : MonoBehaviour
         nextTimeToFire = Time.time + fireRate;
 
         Ray ray = new Ray(_cameraTransform.position, _cameraTransform.forward);
+        Vector3 endPoint = ray.origin + ray.direction * fireRange;
 
         if (Physics.Raycast(ray, out RaycastHit hit, fireRange, ~0, QueryTriggerInteraction.Ignore))
         {
+            endPoint = hit.point;
             if (hit.collider.CompareTag("Target"))
             {
                 OnTargetHit?.Invoke(true);
@@ -138,6 +143,7 @@ public class fps : MonoBehaviour
                 SpawnImpact(hit);
             }
         }
+        SpawnTracer(endPoint);
     }
 
     void look()
@@ -162,6 +168,14 @@ public class fps : MonoBehaviour
 
         GameObject impact = Instantiate(_impactPrefab, position, rotation);
         Destroy(impact, _impactLifetime);                       
+    }
+
+    void SpawnTracer(Vector3 endPoint)
+    {
+        if (_tracerPrefab == null || _muzzle == null) return;
+
+        Tracer tracer = Instantiate(_tracerPrefab);
+        tracer.Fire(_muzzle.position, endPoint - _muzzle.position);
     }
 
     public void SetRotationSpeed(float value)
