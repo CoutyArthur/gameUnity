@@ -14,37 +14,31 @@ public class GameMode : MonoBehaviour
     private int minutes;
     private int seconds;
     private int beforeSec = 0;
-    private bool startKillThemAll = true;
-    private bool startLimitedTime = true;
-    public bool KillThemAllMode()
+
+    public bool KillThemAllMode(bool startKillThemAll)
     {
         if(startKillThemAll)
         {
-            resetBoolMode();
             ClearTargets();
             for (int i = 0; i < nbTarget; i++)
             {
                 TrySpawnTarget();
             }
-            startKillThemAll = false;
         }
 
         targets.RemoveAll(t => t == null);
         if(targets.Count == 0 )
         {
-            startKillThemAll = true;
             return true;
         }
         return false;
     }
 
-    public bool LimitedTimeMode()
+    public bool LimitedTimeMode(bool startLimitedTime)
     {
         if(startLimitedTime)
         {
-            resetBoolMode();
             ClearTargets();
-            startLimitedTime = false;
         }
         targets.RemoveAll(t => t == null);
         if (seconds < 20 || minutes < 1)
@@ -56,16 +50,7 @@ public class GameMode : MonoBehaviour
             return false;
         }
         ClearTargets();
-        startLimitedTime = true;
         return true;
-
-    }
-
-    public void resetBoolMode()
-    {
-        startLimitedTime = true;
-        startKillThemAll = true;
-
     }
 
     private bool TrySpawnTarget()

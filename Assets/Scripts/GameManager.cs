@@ -27,6 +27,10 @@ public class GameManager : MonoBehaviour
     public static event Action<int> OnMinutesChanged;
     public static event Action<int> OnSecondsChanged;
 
+    public static event Action<bool> KillThemAllStart;
+    public static event Action<bool> LimitedTimeStart;
+
+    bool startMode = false;
     bool endGame = false;
 
     void Awake()
@@ -66,24 +70,25 @@ public class GameManager : MonoBehaviour
             }
         }
         if(CurrentState == GameState.Playing)
-        {   
+        {
             if(onPlaying == true)
             {
                 TimeUpdate();
                 OnScoreChanged?.Invoke(score);
                 if (CurrentMode == Mode.LimitedTime)
                 { 
-                    endGame = gameMode.LimitedTimeMode(); 
+                    endGame = gameMode.LimitedTimeMode(startMode); 
                 }
                 else
                 {
-                    endGame = gameMode.KillThemAllMode(); 
+                    endGame = gameMode.KillThemAllMode(startMode); 
                 }
                 if (endGame)
                 {
                     onPlaying = false;
                     endGame = false;
                 }
+                startMode = false;
             }
             
         }
@@ -122,15 +127,19 @@ public class GameManager : MonoBehaviour
         CurrentMode = Mode.LimitedTime;
         UnPaused();
         onPlaying = true;
+        startMode = true;
+
     }
 
     public void KillThemAll()
     {
+
         elapsedTime = 0;
         score = 0;
         CurrentMode = Mode.KillThemAll;
         UnPaused();
         onPlaying = true;
+        startMode= true;
     }
 
 

@@ -42,7 +42,7 @@ public class TargetSpawn : MonoBehaviour
 
         return new Vector3(
         Random.Range(minX, maxX),
-        Random.Range(minY, minY),
+        Random.Range(minY, maxY),
         Random.Range(minZ, maxZ)
         );
     }
@@ -61,12 +61,22 @@ public class TargetSpawn : MonoBehaviour
     public void changePosition()
     {
         if (TryReadFloat(newWidthScale.text, out float widthValue))
+        {
+            Debug.Log("si si");
             widthScale = Mathf.Clamp(widthValue, 0.2f, 1f);
+            newWidthScale.text = widthScale.ToString("0.00", CultureInfo.InvariantCulture);
+        }
 
         if (TryReadFloat(newHeightScale.text, out float heightValue))
+        {
             heightScale = Mathf.Clamp(heightValue, 0.2f, 0.5f);
+            newHeightScale.text = heightScale.ToString("0.00", CultureInfo.InvariantCulture);
+        }
 
         if (TryReadFloat(newDepthScale.text, out float depthValue))
+        {
             depthScale = Mathf.Clamp(depthValue, 0.2f, 1f);
+            newDepthScale.text = depthScale.ToString("0.00", CultureInfo.InvariantCulture);
+        }
     }
 }
